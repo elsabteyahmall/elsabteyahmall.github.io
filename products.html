@@ -231,6 +231,33 @@ a { color: inherit; }
 }
 .wa-float:active { filter: brightness(.92); }
 .wa-float svg { width: 24px; height: 24px; fill: #fff; }
+
+/* ===== floating cart ===== */
+.cart-float{
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #fff; text-decoration: none;
+  font-weight: 800; font-size: 15px; padding: 11px 16px; border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+.cart-float:active { filter: brightness(.92); }
+.cart-float svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cart-ic { position: relative; display: inline-flex; }
+.cart-badge {
+  position: absolute; top: -9px; inset-inline-end: -9px; min-width: 21px; height: 21px; padding: 0 5px;
+  border-radius: 999px; background: #e03131; color: #fff; font-size: 12.5px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; border: 2px solid #fff; line-height: 1;
+}
+.cart-badge.zero { background: #9a8f86; }
+.cart-float.bump { animation: cartbump .6s ease; }
+@keyframes cartbump { 0%{transform:scale(1)} 30%{transform:scale(1.22)} 60%{transform:scale(.95)} 100%{transform:scale(1)} }
+.cart-toast {
+  position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 51;
+  background: #26211d; color: #fff; font-size: 14px; font-weight: 700; padding: 10px 14px; border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3); opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+.cart-toast.show { opacity: 1; transform: none; }
 </style>
 </head>
 <body>
@@ -276,6 +303,15 @@ a { color: inherit; }
     <p class="closing">الطلب بيتفتح في واتساب جاهز، وإنت اللي بتدوس إرسال.</p>
   </div>
 </main>
+
+<a class="cart-float" id="cartBtn" href="#order" aria-label="طلبك">
+  <span class="cart-ic">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg>
+    <span class="cart-badge zero" id="cartCount">0</span>
+  </span>
+  طلبك
+</a>
+<div class="cart-toast" id="cartToast" role="status" aria-live="polite">اتضاف للطلب ✓ تحت في "طلبك"</div>
 
 <footer class="foot">
   <b>مول السبتية</b><br />
@@ -494,6 +530,23 @@ function renderCats() {
   });
 }
 
+let prevCount = 0, toastTimer = null;
+function updateCart() {
+  const n = lines.length;
+  const badge = document.getElementById('cartCount');
+  badge.textContent = String(n);
+  badge.classList.toggle('zero', n === 0);
+  if (n > prevCount) {
+    const btn = document.getElementById('cartBtn');
+    btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    const t = document.getElementById('cartToast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  prevCount = n;
+}
+
 function renderOrder() {
   const list = document.getElementById('lines');
   const empty = document.getElementById('emptyMsg');
@@ -508,6 +561,7 @@ function renderOrder() {
     li.appendChild(rm);
     list.appendChild(li);
   });
+  updateCart();
   const has = lines.length > 0;
   empty.style.display = has ? 'none' : '';
   send.style.display = has ? 'inline-flex' : 'none';
