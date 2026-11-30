@@ -402,7 +402,7 @@ function renderProduct(p) {
     input.addEventListener('input', () => { st.custom = input.value; });
     cWrap.appendChild(input);
     card.appendChild(cWrap);
-    setTimeout(() => input.focus(), 0);
+    /* no autofocus: it jumped the page */
   }
 
   if (p.plies.length) {
@@ -519,7 +519,7 @@ function renderOrder() {
   }
 }
 
-function renderAll() { renderCats(); renderOrder(); }
+function renderAll() { const y = window.scrollY; renderCats(); renderOrder(); window.scrollTo({ top: y, behavior: 'instant' }); }
 
 renderCatNav();
 renderAll();
